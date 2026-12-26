@@ -3,99 +3,115 @@ using System;
 
 public partial class Dungeon : Node2D
 {
- 	[Export] 
-	public int MapWidth { get; set; } = 40;
-	[Export] 
-	public int MapHeight { get; set; } = 25;
-	[Export] 
-	public int TileSize { get; set; } = 32;
+   	[Export] public int MapWidth { get; set; } = 40;
+	[Export] public int MapHeight { get; set; } = 25;
+	[Export] public int TileSize { get; set; } = 32;
 
-	private Node2D _floor;
 	private StaticBody2D _walls;
 
 	public override void _Ready()
 	{
-		_floor = GetNode<Node2D>("Floor");
 		_walls = GetNode<StaticBody2D>("Walls");
 
-		GenerateMap();
+		// 墙壁位于第1层，同时检测玩家和敌人
+		_walls.CollisionLayer = 1;
+		_walls.CollisionMask = 3;
+
+		GenerateWalls();
+		QueueRedraw();
 	}
 
-	private void GenerateMap()
+	private void GenerateWalls()
 	{
-		// 绘制地板
-		var floorVisual = new Node2D();
-		floorVisual.Name = "FloorVisual";
-		_floor.AddChild(floorVisual);
+		float width = MapWidth * TileSize;
+		float height = MapHeight * TileSize;
 
-		var floorDrawer = new DungeonFloorDrawer();
-		floorVisual.AddChild(floorDrawer);
-
-		// 创建四周墙壁碰撞
+		// 上墙
 		CreateWall(
-			new Vector2(MapWidth * TileSize / 2f, -TileSize / 2f),
-			new Vector2(MapWidth * TileSize, TileSize)
+			new Vector2(width / 2, -TileSize / 2f),
+			new Vector2(width + TileSize * 2, TileSize)
 		);
 
+		// 下墙
 		CreateWall(
-			new Vector2(MapWidth * TileSize / 2f, MapHeight * TileSize + TileSize / 2f),
-			new Vector2(MapWidth * TileSize, TileSize)
+			new Vector2(width / 2, height + TileSize / 2f),
+			new Vector2(width + TileSize * 2, TileSize)
 		);
 
+		// 左墙
 		CreateWall(
-			new Vector2(-TileSize / 2f, MapHeight * TileSize / 2f),
-			new Vector2(TileSize, MapHeight * TileSize)
+			new Vector2(-TileSize / 2f, height / 2),
+			new Vector2(TileSize, height)
 		);
 
+		// 右墙
 		CreateWall(
-			new Vector2(MapWidth * TileSize + TileSize / 2f, MapHeight * TileSize / 2f),
-			new Vector2(TileSize, MapHeight * TileSize)
+			new Vector2(width + TileSize / 2f, height / 2),
+			new Vector2(TileSize, height)
 		);
 	}
 
 	private void CreateWall(Vector2 position, Vector2 size)
 	{
-		var shape = new RectangleShape2D();
-		shape.Size = size;
+		var shape = new RectangleShape2D
+		{
+			Size = size
+		};
 
-		var collision = new CollisionShape2D();
-		collision.Shape = shape;
-		collision.Position = position;
+		var collision = new CollisionShape2D
+		{
+			Shape = shape,
+			Position = position
+		};
 
 		_walls.AddChild(collision);
 	}
 
 	public override void _Draw()
 	{
-		// 绘制地图背景
-		DrawRect(
-			new Rect2(0, 0, MapWidth * TileSize, MapHeight * TileSize),
-			new Color(0.16f, 0.16f, 0.19f)
-		);
-	}
-}
+		float width = MapWidth * TileSize;
+		float height = MapHeight * TileSize;
 
-public partial class DungeonFloorDrawer : Node2D
-{
-	public override void _Draw()
-	{
-		int width = 40;
-		int height = 25;
-		int tileSize = 32;
-
-		for (int x = 0; x < width; x++)
+		// 绘制地板
+		for (int x = 0; x < MapWidth; x++)
 		{
-			for (int y = 0; y < height; y++)
+			for (int y = 0; y < MapHeight; y++)
 			{
-				var rect = new Rect2(
-					x * tileSize,
-					y * tileSize,
-					tileSize - 1,
-					tileSize - 1
+				Rect2 tile = new Rect2(
+					x * TileSize,
+					y * TileSize,
+					TileSize - 1,
+					TileSize - 1
 				);
 
-				DrawRect(rect, new Color(0.25f, 0.25f, 0.29f));
+				DrawRect(
+					tile,
+					new Color(0.27f, 0.27f, 0.30f)
+				);
 			}
 		}
+
+		// 绘制四周墙壁
+		Color wallColor = new Color(0.12f, 0.12f, 0.15f);
+
+		DrawRect(
+			new Rect2(-TileSize, -TileSize, width + TileSize * 2, TileSize),
+			wallColor
+		);
+
+		DrawRect(
+			new Rect2(-TileSize, height, width + TileSize * 2, TileSize),
+			wallColor
+		);
+
+		DrawRect(
+			new Rect2(-TileSize, 0, TileSize, height),
+			wallColor
+		);
+
+		DrawRect(
+			new Rect2(width, 0, TileSize, height),
+			wallColor
+		);
 	}
 }
