@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://73iw3i7yii3v"]
+
+[ext_resource type="Script" uid="uid://baocmvwwryy4s" path="res://Scripts/Enemy/Enemy.cs" id="1_enemy"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i1u57"]
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1842206926]
+collision_layer = 2
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=204737801]
+shape = SubResource("CircleShape2D_i1u57")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1323486603]
+
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1334932397]
+one_shot = true
