@@ -19,7 +19,6 @@ public partial class Player : CharacterBody2D
 	private Label _healthLabel;
 	private Sprite2D _sprite;
 
-	//private Vector2 _spriteBasePosition;
 	// 当前朝向：0下，1左，2右，3上
 	private int _facingRow = 0;
 	private float _animationTime = 0f;
@@ -32,13 +31,10 @@ public partial class Player : CharacterBody2D
 		AddToGroup("player");
 
 		_health = MaxHealth;
-
 		_attackArea = GetNode<Area2D>("AttackArea");
 		_damageCooldown = GetNode<Timer>("DamageCooldown");
 		_healthLabel = GetNode<Label>("HUD/HealthLabel");
-
 		_sprite = GetNode<Sprite2D>("Sprite2D");
-		//_spriteBasePosition = _sprite.Position;
 
 		_damageCooldown.WaitTime = 1.0;
 		_damageCooldown.OneShot = true;

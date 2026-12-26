@@ -113,35 +113,35 @@ public partial class Enemy : CharacterBody2D
 
 	// 怪物动画
 	public override void _Process(double delta)
-{
-	bool isMoving = Velocity.Length() > 5f;
-
-	if (isMoving)
 	{
-		// 判断移动方向
-		if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y))
+		bool isMoving = Velocity.Length() > 5f;
+
+		if (isMoving)
 		{
-			_facingRow = Velocity.X < 0 ? 1 : 2;
+			// 判断移动方向
+			if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y))
+			{
+				_facingRow = Velocity.X < 0 ? 1 : 2;
+			}
+			else
+			{
+				_facingRow = Velocity.Y < 0 ? 3 : 0;
+			}
+
+			// 播放行走动画
+			_animationTime += (float)delta;
+
+			int frame = (int)(_animationTime * 7f) % 4;
+
+			_sprite.Frame = _facingRow * 4 + frame;
 		}
 		else
 		{
-			_facingRow = Velocity.Y < 0 ? 3 : 0;
+			_animationTime = 0f;
+
+			_sprite.Frame = _facingRow * 4;
 		}
-
-		// 播放行走动画
-		_animationTime += (float)delta;
-
-		int frame = (int)(_animationTime * 7f) % 4;
-
-		_sprite.Frame = _facingRow * 4 + frame;
 	}
-	else
-	{
-		_animationTime = 0f;
-
-		_sprite.Frame = _facingRow * 4;
-	}
-}
 
 	private void UpdatePath()
 	{
