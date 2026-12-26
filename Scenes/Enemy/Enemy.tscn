@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://73iw3i7yii3v"]
 
 [ext_resource type="Script" uid="uid://baocmvwwryy4s" path="res://Scripts/Enemy/Enemy.cs" id="1_enemy"]
-[ext_resource type="Texture2D" uid="uid://bb6utcjc0ywjd" path="res://Assets/Characters/Goblin.png" id="2_3l8kd"]
+[ext_resource type="Texture2D" uid="uid://ch0aisv74wupb" path="res://Assets/Characters/Goblin_SpriteSheet.png" id="2_3l8kd"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_i1u57"]
 
@@ -16,6 +16,8 @@ shape = SubResource("CircleShape2D_i1u57")
 texture_filter = 1
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_3l8kd")
+hframes = 4
+vframes = 4
 
 [node name="AttackCooldown" type="Timer" parent="." unique_id=1334932397]
 one_shot = true

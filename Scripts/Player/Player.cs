@@ -1,8 +1,8 @@
+
 using Godot;
 
 public partial class Player : CharacterBody2D
 {
-	
 	[Export]
 	public float MoveSpeed { get; set; } = 200f;
 
@@ -15,25 +15,35 @@ public partial class Player : CharacterBody2D
 	private int _health;
 
 	private Area2D _attackArea;
-	
 	private Timer _damageCooldown;
-	
 	private Label _healthLabel;
+	private Sprite2D _sprite;
+
+	//private Vector2 _spriteBasePosition;
+	// 当前朝向：0下，1左，2右，3上
+	private int _facingRow = 0;
+	private float _animationTime = 0f;
 
 	private bool _isInvincible = false;
-	
 	private bool _isDead = false;
 
 	public override void _Ready()
 	{
 		AddToGroup("player");
+
 		_health = MaxHealth;
+
 		_attackArea = GetNode<Area2D>("AttackArea");
 		_damageCooldown = GetNode<Timer>("DamageCooldown");
 		_healthLabel = GetNode<Label>("HUD/HealthLabel");
+
+		_sprite = GetNode<Sprite2D>("Sprite2D");
+		//_spriteBasePosition = _sprite.Position;
+
 		_damageCooldown.WaitTime = 1.0;
 		_damageCooldown.OneShot = true;
 		_damageCooldown.Timeout += OnDamageCooldownTimeout;
+
 		UpdateHealthUI();
 	}
 
@@ -54,6 +64,39 @@ public partial class Player : CharacterBody2D
 		MoveAndSlide();
 	}
 
+	// 角色动画
+	public override void _Process(double delta)
+	{
+		bool isMoving = Velocity.Length() > 5f;
+
+		if (isMoving)
+		{
+			// 判断移动方向
+			if (Mathf.Abs(Velocity.X) > Mathf.Abs(Velocity.Y))
+			{
+				_facingRow = Velocity.X < 0 ? 1 : 2;
+			}
+			else
+			{
+				_facingRow = Velocity.Y < 0 ? 3 : 0;
+			}
+
+			// 播放行走动画
+			_animationTime += (float)delta;
+
+			int frame = (int)(_animationTime * 8f) % 4;
+
+			_sprite.Frame = _facingRow * 4 + frame;
+		}
+		else
+		{
+			// 停止时显示当前方向的第一帧
+			_animationTime = 0f;
+
+			_sprite.Frame = _facingRow * 4;
+		}
+	}
+	
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (_isDead)
@@ -72,6 +115,7 @@ public partial class Player : CharacterBody2D
 	private void Attack()
 	{
 		var bodies = _attackArea.GetOverlappingBodies();
+
 		foreach (Node2D body in bodies)
 		{
 			if (body is Enemy enemy)
@@ -79,6 +123,7 @@ public partial class Player : CharacterBody2D
 				enemy.TakeDamage(AttackDamage);
 			}
 		}
+
 		GD.Print("Player Attack!");
 	}
 
@@ -87,21 +132,23 @@ public partial class Player : CharacterBody2D
 	{
 		if (_isDead || _isInvincible)
 			return;
+
 		_health -= damage;
 		_health = Mathf.Max(0, _health);
+
 		GD.Print("Player HP: ", _health);
+
 		UpdateHealthUI();
+
 		if (_health <= 0)
 		{
 			Die();
 			return;
 		}
 
-		// 开始无敌时间
 		_isInvincible = true;
 		_damageCooldown.Start();
 
-		// 变红表示受到伤害
 		Modulate = Colors.Red;
 	}
 
@@ -136,10 +183,4 @@ public partial class Player : CharacterBody2D
 		SetPhysicsProcess(false);
 		SetProcessUnhandledInput(false);
 	}
-
-	public override void _Draw()
-	{
-
-	}
-	
 }
