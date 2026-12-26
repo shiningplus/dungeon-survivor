@@ -36,6 +36,7 @@ public partial class Dungeon : Node2D
 
 		QueueRedraw();
 	}
+
 	private void BuildPathfindingGrid()
 	{
 		_astar = new AStarGrid2D();
@@ -167,6 +168,40 @@ public partial class Dungeon : Node2D
 		// 为所有墙壁创建碰撞体
 		GenerateWallCollisions();
 	}
+
+	//随机返回一个地板格子的中心坐标
+	public Vector2 GetRandomWalkablePosition()
+	{
+		if (_walkable == null)
+			return GlobalPosition;
+
+		// 收集所有可以行走的格子
+		var positions = new System.Collections.Generic.List<Vector2>();
+
+		for (int x = 0; x < MapWidth; x++)
+		{
+			for (int y = 0; y < MapHeight; y++)
+			{
+				if (!_walkable[x, y])
+					continue;
+
+				Vector2 localPosition = new Vector2(
+					x * TileSize + TileSize / 2f,
+					y * TileSize + TileSize / 2f
+				);
+
+				positions.Add(ToGlobal(localPosition));
+			}
+		}
+
+		if (positions.Count == 0)
+			return GlobalPosition;
+
+		int index = _rng.RandiRange(0, positions.Count - 1);
+
+		return positions[index];
+	}
+
 
 	private bool IsOverlapping(Rect2I room)
 	{
