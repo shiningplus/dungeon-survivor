@@ -11,7 +11,10 @@ public partial class Dungeon : Node2D
 	[Export] public int ExtraRoomCount { get; set; } = 5;
 
 	private StaticBody2D _walls;
+
 	private bool[,] _walkable;
+
+	private AStarGrid2D _astar;
 
 	private readonly List<Rect2I> _rooms = new();
 
@@ -19,6 +22,7 @@ public partial class Dungeon : Node2D
 
 	public override void _Ready()
 	{
+		AddToGroup("dungeon");
 		_walls = GetNode<StaticBody2D>("Walls");
 
 		_walls.CollisionLayer = 1;
@@ -28,7 +32,92 @@ public partial class Dungeon : Node2D
 
 		GenerateDungeon();
 
+		BuildPathfindingGrid();
+
 		QueueRedraw();
+	}
+	private void BuildPathfindingGrid()
+	{
+		_astar = new AStarGrid2D();
+
+		_astar.Region = new Rect2I(
+			0, 0,
+			MapWidth,
+			MapHeight
+		);
+
+		_astar.CellSize = new Vector2(
+			TileSize,
+			TileSize
+		);
+
+		_astar.DiagonalMode =
+			AStarGrid2D.DiagonalModeEnum.Never;
+
+		_astar.DefaultComputeHeuristic =
+			AStarGrid2D.Heuristic.Manhattan;
+
+		_astar.Update();
+
+		for (int x = 0; x < MapWidth; x++)
+		{
+			for (int y = 0; y < MapHeight; y++)
+			{
+				if (!_walkable[x, y])
+				{
+					_astar.SetPointSolid(
+						new Vector2I(x, y),
+						true
+					);
+				}
+			}
+		}
+	}
+
+	public Vector2[] GetPath(Vector2 worldStart, Vector2 worldTarget)
+	{
+		if (_astar == null)
+			return new Vector2[0];
+
+		Vector2 localStart = ToLocal(worldStart);
+		Vector2 localTarget = ToLocal(worldTarget);
+
+		Vector2I startCell = new Vector2I(
+			Mathf.FloorToInt(localStart.X / TileSize),
+			Mathf.FloorToInt(localStart.Y / TileSize)
+		);
+
+		Vector2I targetCell = new Vector2I(
+			Mathf.FloorToInt(localTarget.X / TileSize),
+			Mathf.FloorToInt(localTarget.Y / TileSize)
+		);
+
+		if (!_astar.IsInBoundsv(startCell) ||
+			!_astar.IsInBoundsv(targetCell))
+			return new Vector2[0];
+
+		if (_astar.IsPointSolid(startCell) ||
+			_astar.IsPointSolid(targetCell))
+			return new Vector2[0];
+
+		Godot.Collections.Array<Vector2I> cells = _astar.GetIdPath(
+			startCell,
+			targetCell
+		);
+
+		Vector2[] result = new Vector2[cells.Count];
+
+		for (int i = 0; i < cells.Count; i++)
+		{
+			Vector2 localPosition = new Vector2(
+				cells[i].X * TileSize + TileSize / 2f,
+				cells[i].Y * TileSize + TileSize / 2f
+			);
+
+			result[i] = ToGlobal(localPosition);
+		}
+
+		return result;
 	}
 
 	private void GenerateDungeon()
