@@ -170,11 +170,7 @@ public partial class Enemy : CharacterBody2D
 
 	public override void _Draw()
 	{
-		DrawCircle(
-			Vector2.Zero,
-			14f,
-			Colors.IndianRed
-		);
+	
 	}
 	
 }

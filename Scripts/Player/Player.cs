@@ -147,11 +147,7 @@ public partial class Player : CharacterBody2D
 
 	public override void _Draw()
 	{
-		DrawCircle(
-			Vector2.Zero,
-			16f,
-			Colors.CornflowerBlue
-		);
+
 	}
 	
 }
