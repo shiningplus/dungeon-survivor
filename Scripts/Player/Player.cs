@@ -15,27 +15,25 @@ public partial class Player : CharacterBody2D
 	private int _health;
 
 	private Area2D _attackArea;
+	
 	private Timer _damageCooldown;
+	
 	private Label _healthLabel;
 
 	private bool _isInvincible = false;
+	
 	private bool _isDead = false;
 
 	public override void _Ready()
 	{
 		AddToGroup("player");
-
 		_health = MaxHealth;
-
 		_attackArea = GetNode<Area2D>("AttackArea");
 		_damageCooldown = GetNode<Timer>("DamageCooldown");
 		_healthLabel = GetNode<Label>("HUD/HealthLabel");
-
 		_damageCooldown.WaitTime = 1.0;
 		_damageCooldown.OneShot = true;
-
 		_damageCooldown.Timeout += OnDamageCooldownTimeout;
-
 		UpdateHealthUI();
 	}
 
@@ -74,7 +72,6 @@ public partial class Player : CharacterBody2D
 	private void Attack()
 	{
 		var bodies = _attackArea.GetOverlappingBodies();
-
 		foreach (Node2D body in bodies)
 		{
 			if (body is Enemy enemy)
@@ -82,7 +79,6 @@ public partial class Player : CharacterBody2D
 				enemy.TakeDamage(AttackDamage);
 			}
 		}
-
 		GD.Print("Player Attack!");
 	}
 
@@ -91,14 +87,10 @@ public partial class Player : CharacterBody2D
 	{
 		if (_isDead || _isInvincible)
 			return;
-
 		_health -= damage;
 		_health = Mathf.Max(0, _health);
-
 		GD.Print("Player HP: ", _health);
-
 		UpdateHealthUI();
-
 		if (_health <= 0)
 		{
 			Die();

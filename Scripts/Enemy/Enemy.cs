@@ -3,20 +3,31 @@ using Godot;
 public partial class Enemy : CharacterBody2D
 {
 
-		[Export] public float MoveSpeed { get; set; } = 80f;
-	[Export] public int MaxHealth { get; set; } = 3;
-	[Export] public int AttackDamage { get; set; } = 1;
-	[Export] public float AttackRange { get; set; } = 32f;
-
-	[Export] public float PathUpdateInterval { get; set; } = 0.3f;
+	[Export] 
+	public float MoveSpeed { get; set; } = 80f;
+	
+	[Export] 
+	public int MaxHealth { get; set; } = 3;
+	
+	[Export] 
+	public int AttackDamage { get; set; } = 1;
+	
+	[Export] 
+	public float AttackRange { get; set; } = 32f;
+	
+	[Export] 
+	public float PathUpdateInterval { get; set; } = 0.3f;
 
 	private int _health;
 
 	private Node2D _player;
+	
 	private Dungeon _dungeon;
+	
 	private Timer _attackCooldown;
 
 	private Vector2[] _path = System.Array.Empty<Vector2>();
+	
 	private int _pathIndex = 0;
 
 	private float _pathTimer = 0f;

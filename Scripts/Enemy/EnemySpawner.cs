@@ -3,13 +3,17 @@ using System;
 
 public partial class EnemySpawner : Node2D
 {
-	[Export] public PackedScene EnemyScene { get; set; }
+	[Export] 
+	public PackedScene EnemyScene { get; set; }
 
-	[Export] public int InitialEnemyCount { get; set; } = 5;
+	[Export]
+	public int InitialEnemyCount { get; set; } = 5;
 
-	[Export] public float MinSpawnDistance { get; set; } = 300f;
+	[Export] 
+	public float MinSpawnDistance { get; set; } = 300f;
 
 	private Dungeon _dungeon;
+	
 	private Player _player;
 
 	private RandomNumberGenerator _rng = new();
