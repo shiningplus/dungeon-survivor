@@ -25,7 +25,6 @@ public partial class Enemy : CharacterBody2D
 	private Timer _attackCooldown;
 
 	private Sprite2D _sprite;
-	//private Vector2 _spriteBasePosition;
 	private int _facingRow = 0;
 	
 	private float _animationTime = 0f;
@@ -33,6 +32,9 @@ public partial class Enemy : CharacterBody2D
 	private Vector2[] _path = System.Array.Empty<Vector2>();
 	private int _pathIndex = 0;
 	private float _pathTimer = 0f;
+	
+	private bool _isDead = false;
+	private Tween _hitTween;
 
 	public override void _Ready()
 	{
@@ -47,7 +49,6 @@ public partial class Enemy : CharacterBody2D
 		_attackCooldown = GetNode<Timer>("AttackCooldown");
 
 		_sprite = GetNode<Sprite2D>("Sprite2D");
-		//_spriteBasePosition = _sprite.Position;
 
 		_attackCooldown.WaitTime = 1.0;
 		_attackCooldown.OneShot = true;
@@ -192,30 +193,128 @@ public partial class Enemy : CharacterBody2D
 
 	public void TakeDamage(int damage)
 	{
+		if (_isDead)
+			return;
+
 		_health -= damage;
 		_health = Mathf.Max(0, _health);
 
 		GD.Print("Enemy HP: ", _health);
 
+		// 显示伤害数字
+		ShowDamageNumber(damage);
+
+		// 受伤闪红
+		if (_hitTween != null && _hitTween.IsRunning())
+			_hitTween.Kill();
+
 		Modulate = Colors.Red;
+
+		_hitTween = CreateTween();
+		_hitTween.TweenProperty(
+			this,
+			"modulate",
+			Colors.White,
+			0.15f
+		);
 
 		if (_health <= 0)
 		{
 			Die();
 		}
-		else
-		{
-			GetTree().CreateTimer(0.15).Timeout += () =>
-			{
-				if (IsInsideTree())
-					Modulate = Colors.White;
-			};
-		}
+	}
+	
+	private void ShowDamageNumber(int damage)
+	{
+		Label damageLabel = new Label();
+
+		damageLabel.Text = damage.ToString();
+		damageLabel.Position = new Vector2(-20, -45);
+		damageLabel.Size = new Vector2(40, 30);
+
+		damageLabel.HorizontalAlignment =
+			HorizontalAlignment.Center;
+
+		damageLabel.VerticalAlignment =
+			VerticalAlignment.Center;
+
+		damageLabel.AddThemeFontSizeOverride(
+			"font_size", 20
+		);
+
+		damageLabel.AddThemeColorOverride(
+			"font_color", Colors.Yellow
+		);
+
+		damageLabel.AddThemeColorOverride(
+			"font_outline_color", Colors.Black
+		);
+
+		damageLabel.AddThemeConstantOverride(
+			"outline_size", 4
+		);
+
+		AddChild(damageLabel);
+
+		Tween tween = CreateTween();
+
+		tween.SetParallel(true);
+
+		tween.TweenProperty(
+			damageLabel,
+			"position",
+			new Vector2(-20, -80),
+			0.6f
+		);
+
+		tween.TweenProperty(
+			damageLabel,
+			"modulate:a",
+			0.0f,
+			0.6f
+		);
+
+		tween.Chain().TweenCallback(
+			Callable.From(() => damageLabel.QueueFree())
+		);
 	}
 
-	private void Die()
-	{
-		GD.Print("Enemy defeated!");
-		QueueFree();
-	}
+private void Die()
+{
+	if (_isDead)
+		return;
+
+	_isDead = true;
+
+	GD.Print("Enemy defeated!");
+
+	// 停止移动和动画
+	Velocity = Vector2.Zero;
+
+	SetPhysicsProcess(false);
+	SetProcess(false);
+
+	// 死亡动画：缩小并淡出
+	Tween deathTween = CreateTween();
+
+	deathTween.SetParallel(true);
+
+	deathTween.TweenProperty(
+		this,
+		"scale",
+		Vector2.Zero,
+		0.3f
+	);
+
+	deathTween.TweenProperty(
+		this,
+		"modulate:a",
+		0.0f,
+		0.3f
+	);
+
+	deathTween.Chain().TweenCallback(
+		Callable.From(() => QueueFree())
+	);
+}
 }
