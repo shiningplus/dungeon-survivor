@@ -5,6 +5,7 @@ public partial class EnemySpawner : Node2D
 {
 	[Export] 
 	public PackedScene EnemyScene { get; set; }
+	
 
 	[Export]
 	public int InitialEnemyCount { get; set; } = 5;

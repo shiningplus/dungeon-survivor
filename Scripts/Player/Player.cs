@@ -280,6 +280,22 @@ public partial class Player : CharacterBody2D
 		_isInvincible = false;
 		Modulate = Colors.White;
 	}
+	
+	//玩家回复生命
+	public void Heal(int amount)
+	{
+		if (_isDead)
+			return;
+
+		_health += amount;
+
+		// 生命值不能超过最大值
+		_health = Mathf.Min(_health, MaxHealth);
+
+		UpdateHealthUI();
+
+		GD.Print($"Player healed. HP: {_health}/{MaxHealth}");
+	}
 
 	// 更新生命值界面
 	private void UpdateHealthUI()

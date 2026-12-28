@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://drsis762bbcea"]
+
+[ext_resource type="Script" uid="uid://718qanse6yo1" path="res://Scripts/Items/Item.cs" id="1_b8rrc"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_xg3o6"]
+radius = 18.0
+
+[node name="Item" type="Area2D" unique_id=1174990769]
+collision_layer = 0
+script = ExtResource("1_b8rrc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1414579047]
+shape = SubResource("CircleShape2D_xg3o6")
