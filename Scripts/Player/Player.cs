@@ -10,7 +10,8 @@ public partial class Player : CharacterBody2D
 	public int MaxHealth { get; set; } = 10;
 
 	[Export]
-	public int AttackDamage { get; set; } = 1;
+	public int AttackDamage { get; set; } = 10;
+	
 
 	private int _health;
 

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://j8q2syp6ycrj" path="res://Scenes/Player/Player.tscn" id="2_qw60k"]
 [ext_resource type="Script" uid="uid://b522upovkcn37" path="res://Scripts/Enemy/EnemySpawner.cs" id="3_cmk6n"]
 [ext_resource type="PackedScene" uid="uid://drsis762bbcea" path="res://Scenes/Items/Item.tscn" id="6_aw1lf"]
+[ext_resource type="AudioStream" uid="uid://dnf2i0s6bm6a1" path="res://Assets/Audio/bg.mp3" id="7_aw1lf"]
 
 [node name="Main" type="Node2D" unique_id=1565822506]
 script = ExtResource("1_o8wgc")
@@ -20,3 +21,7 @@ script = ExtResource("3_cmk6n")
 EnemyScene = ExtResource("1_lixft")
 
 [node name="Item" parent="." unique_id=1174990769 instance=ExtResource("6_aw1lf")]
+
+[node name="BackgroundMusic" type="AudioStreamPlayer2D" parent="." unique_id=1280552357]
+stream = ExtResource("7_aw1lf")
+autoplay = true

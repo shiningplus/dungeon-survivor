@@ -7,7 +7,7 @@ public partial class Enemy : CharacterBody2D
 	public float MoveSpeed { get; set; } = 80f;
 
 	[Export]
-	public int MaxHealth { get; set; } = 3;
+	public int MaxHealth { get; set; } = 30;
 
 	[Export]
 	public int AttackDamage { get; set; } = 1;
