@@ -25,6 +25,19 @@ public partial class Player : CharacterBody2D
 
 	private bool _isInvincible = false;
 	private bool _isDead = false;
+	
+	[Export]
+	public float AttackCooldownTime { get; set; } = 0.4f;
+	
+	//增加剑气效果
+	[Export]
+	public float AttackRange { get; set; } = 65f;
+
+	private float _attackTimer = 0f;
+	private bool _isAttacking = false;
+	private float _attackAnimationTime = 0f;
+
+	private Vector2 _facingDirection = Vector2.Down;
 
 	public override void _Ready()
 	{
@@ -54,7 +67,15 @@ public partial class Player : CharacterBody2D
 			"ui_up",
             "ui_down"
 		);
+		if (direction != Vector2.Zero)
+		{
+			_facingDirection = direction.Normalized();
+		}
 
+		_attackTimer = Mathf.Max(
+			0f,
+			_attackTimer - (float)delta
+		);
 		Velocity = direction * MoveSpeed;
 
 		MoveAndSlide();
@@ -91,6 +112,13 @@ public partial class Player : CharacterBody2D
 
 			_sprite.Frame = _facingRow * 4;
 		}
+		
+		UpdateAttackAnimation(delta);
+
+		if (!_isAttacking)
+		{
+			_sprite.Rotation = 0f;
+		}
 	}
 	
 	public override void _UnhandledInput(InputEvent @event)
@@ -108,8 +136,28 @@ public partial class Player : CharacterBody2D
 	}
 
 	// 玩家攻击
-	private void Attack()
+	private async void Attack()
 	{
+		if (_isDead || _attackTimer > 0f || _isAttacking)
+			return;
+
+		_attackTimer = AttackCooldownTime;
+		_isAttacking = true;
+		_attackAnimationTime = 0f;
+
+		_attackArea.Position =
+			_facingDirection * AttackRange * 0.55f;
+
+		ShowSwordEffect();
+
+		await ToSignal(
+			GetTree(),
+			SceneTree.SignalName.PhysicsFrame
+		);
+
+		if (!IsInsideTree() || _isDead)
+			return;
+
 		var bodies = _attackArea.GetOverlappingBodies();
 
 		foreach (Node2D body in bodies)
@@ -120,7 +168,85 @@ public partial class Player : CharacterBody2D
 			}
 		}
 
-		GD.Print("Player Attack!");
+		//_attackArea.Position = Vector2.Zero;
+
+		// 保持攻击动作约 0.18 秒
+		await ToSignal(
+			GetTree().CreateTimer(0.18),
+			SceneTreeTimer.SignalName.Timeout
+		);
+
+		if (IsInsideTree())
+		{
+			_isAttacking = false;
+			_sprite.Rotation = 0f;
+		}
+	}
+	
+	private void ShowSwordEffect()
+	{
+		Line2D swordEffect = new Line2D();
+
+		swordEffect.Width = 3f;
+		swordEffect.DefaultColor = new Color(0.6f, 0.9f, 1f, 1f);
+		swordEffect.ZIndex = 10;
+
+		// 根据角色朝向计算剑气弧线
+		float centerAngle = Mathf.Atan2(
+			_facingDirection.Y,
+			_facingDirection.X
+		);
+
+		float arcSize = 1.0f;
+		float radius = AttackRange * 0.55f;
+
+		int pointCount = 9;
+
+		for (int i = 0; i < pointCount; i++)
+		{
+			float t = (float)i / (pointCount - 1);
+
+			float angle =
+				centerAngle - arcSize / 2f + t * arcSize;
+
+			Vector2 point = new Vector2(
+				Mathf.Cos(angle),
+				Mathf.Sin(angle)
+			) * radius;
+
+			swordEffect.AddPoint(point);
+		}
+
+		AddChild(swordEffect);
+
+		// 剑气快速淡出
+		Tween tween = CreateTween();
+
+		tween.TweenProperty(
+			swordEffect,
+			"modulate:a",
+			0f,
+			0.18f
+		);
+
+		tween.TweenCallback(
+			Callable.From(() => swordEffect.QueueFree())
+		);
+	}
+
+	private void UpdateAttackAnimation(double delta)
+	{
+		if (!_isAttacking)
+			return;
+
+		_attackAnimationTime += (float)delta;
+
+		// 攻击时角色轻微前倾
+		float amount = Mathf.Sin(
+			_attackAnimationTime * 18f
+		) * 0.08f;
+
+		_sprite.Rotation = amount;
 	}
 
 	// 玩家受到伤害
