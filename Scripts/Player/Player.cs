@@ -55,10 +55,26 @@ public partial class Player : CharacterBody2D
 		_damageCooldown.WaitTime = 1.0;
 		_damageCooldown.OneShot = true;
 		_damageCooldown.Timeout += OnDamageCooldownTimeout;
-
-		_attackSound = GetNode<AudioStreamPlayer2D>("AttackSound");
-
+		
+	 	
+		AddSoundEffect();
 		UpdateHealthUI();
+	}
+
+	private void AddSoundEffect()
+	{
+		AudioStream  attackAudio = GD.Load<AudioStream>(
+	        "res://Assets/Audio/attack.mp3"
+		);
+		_attackSound = new AudioStreamPlayer2D();
+		_attackSound.Name = "AttackSound";
+		_attackSound.Stream = attackAudio;
+		_attackSound.VolumeDb = -5f;
+		_attackSound.PitchScale = 1.0f;
+		_attackSound.MaxDistance = 500f;
+		AddChild(_attackSound);
+		
+	
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -168,9 +184,6 @@ public partial class Player : CharacterBody2D
 
 		if (!IsInsideTree() || _isDead)
 			return;
-
-
-
 		var bodies = _attackArea.GetOverlappingBodies();
 
 		foreach (Node2D body in bodies)
@@ -180,11 +193,6 @@ public partial class Player : CharacterBody2D
 				enemy.TakeDamage(AttackDamage);
 			}
 		}
-
-
-
-		//_attackArea.Position = Vector2.Zero;
-
 	
 		// 保持攻击动作约 0.18 秒
 		await ToSignal(
