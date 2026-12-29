@@ -40,7 +40,6 @@ public partial class Player : CharacterBody2D
 
 	private Vector2 _facingDirection = Vector2.Down;
 
-	private AudioStreamPlayer2D _attackSound;
 
 	public override void _Ready()
 	{
@@ -56,26 +55,10 @@ public partial class Player : CharacterBody2D
 		_damageCooldown.OneShot = true;
 		_damageCooldown.Timeout += OnDamageCooldownTimeout;
 		
-	 	
-		AddSoundEffect();
 		UpdateHealthUI();
 	}
 
-	private void AddSoundEffect()
-	{
-		AudioStream  attackAudio = GD.Load<AudioStream>(
-	        "res://Assets/Audio/attack.mp3"
-		);
-		_attackSound = new AudioStreamPlayer2D();
-		_attackSound.Name = "AttackSound";
-		_attackSound.Stream = attackAudio;
-		_attackSound.VolumeDb = -5f;
-		_attackSound.PitchScale = 1.0f;
-		_attackSound.MaxDistance = 500f;
-		AddChild(_attackSound);
-		
 	
-	}
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -169,12 +152,12 @@ public partial class Player : CharacterBody2D
 		_attackArea.Position =
 			_facingDirection * AttackRange * 0.55f;
 
-		if (_attackSound != null)
-		{
-			_attackSound.PitchScale =
-				(float)GD.RandRange(0.95, 1.05);
-			_attackSound.Play();
-		}
+		AudioManager.Instance?.PlaySound(
+		"Attack",
+		GlobalPosition,
+		-5f,
+		(float)GD.RandRange(0.95, 1.05)
+);
 		ShowSwordEffect();
 
 		await ToSignal(
