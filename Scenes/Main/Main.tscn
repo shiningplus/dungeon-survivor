@@ -24,4 +24,5 @@ EnemyScene = ExtResource("1_lixft")
 
 [node name="BackgroundMusic" type="AudioStreamPlayer2D" parent="." unique_id=1280552357]
 stream = ExtResource("7_aw1lf")
+volume_db = -12.0
 autoplay = true

@@ -40,6 +40,8 @@ public partial class Player : CharacterBody2D
 
 	private Vector2 _facingDirection = Vector2.Down;
 
+	private AudioStreamPlayer2D _attackSound;
+
 	public override void _Ready()
 	{
 		AddToGroup("player");
@@ -53,6 +55,8 @@ public partial class Player : CharacterBody2D
 		_damageCooldown.WaitTime = 1.0;
 		_damageCooldown.OneShot = true;
 		_damageCooldown.Timeout += OnDamageCooldownTimeout;
+
+		_attackSound = GetNode<AudioStreamPlayer2D>("AttackSound");
 
 		UpdateHealthUI();
 	}
@@ -149,6 +153,12 @@ public partial class Player : CharacterBody2D
 		_attackArea.Position =
 			_facingDirection * AttackRange * 0.55f;
 
+		if (_attackSound != null)
+		{
+			_attackSound.PitchScale =
+				(float)GD.RandRange(0.95, 1.05);
+			_attackSound.Play();
+		}
 		ShowSwordEffect();
 
 		await ToSignal(
@@ -158,6 +168,8 @@ public partial class Player : CharacterBody2D
 
 		if (!IsInsideTree() || _isDead)
 			return;
+
+
 
 		var bodies = _attackArea.GetOverlappingBodies();
 
@@ -169,8 +181,11 @@ public partial class Player : CharacterBody2D
 			}
 		}
 
+
+
 		//_attackArea.Position = Vector2.Zero;
 
+	
 		// 保持攻击动作约 0.18 秒
 		await ToSignal(
 			GetTree().CreateTimer(0.18),
