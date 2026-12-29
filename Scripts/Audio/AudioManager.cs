@@ -22,6 +22,7 @@ public partial class AudioManager : Node
 
 		// 预加载游戏音效
 		LoadSound("Attack", "res://Assets/Audio/attack.mp3");
+		LoadSound("PlayHurted", "res://Assets/Audio/play_hurted.mp3");
 
 		GD.Print("AudioManager initialized.");
 	}

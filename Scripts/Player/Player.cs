@@ -261,12 +261,16 @@ public partial class Player : CharacterBody2D
 	{
 		if (_isDead || _isInvincible)
 			return;
-
+		
 		_health -= damage;
 		_health = Mathf.Max(0, _health);
 
 		GD.Print("Player HP: ", _health);
-
+		AudioManager.Instance?.PlaySound(
+		"PlayHurted",
+		GlobalPosition,
+		-5f,
+		(float)GD.RandRange(0.95, 1.05));
 		UpdateHealthUI();
 
 		if (_health <= 0)
